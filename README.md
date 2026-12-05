@@ -38,6 +38,61 @@ Planetiler a besoin d'un tas Java et de cache système, chacun d'environ la moit
 Atlas donne au tas la moitié de la mémoire libre au lancement ; le journal de génération indique la mémoire disponible et
 prévient si la zone est trop grande. Un arrêt « code 137 » signifie que le système a tué Java faute de mémoire.
 
+## Fichier Docker Compose
+
+Enregistrer ce fichier sous `compose.yaml`, puis `docker compose up -d` et `docker compose logs atlas` (jeton
+d'installation).
+
+```yaml
+# Atlas — serveur de cartes OpenStreetMap
+services:
+  atlas:
+    image: iemperor/atlas:0.1.0        # version figée ; « latest » suit la dernière publication
+    container_name: atlas
+    restart: unless-stopped
+    ports:
+      - '8080:8080'                    # HTTP ; derrière un reverse proxy, '127.0.0.1:8080:8080' suffit
+    volumes:
+      - atlas-data:/data               # base, tuiles, extraits OSM, journaux, secret, certificats
+    environment:
+      TZ: Europe/Paris
+      # Adresse publique : affichée avec le lien d'installation (à régler aussi dans Réglages).
+      APP_URL: https://cartes.exemple.fr
+      # Reverse proxy (Nginx, Traefik, Caddy…) qui termine TLS : ses adresses, pour les en-têtes X-Forwarded-*.
+      TRUSTED_PROXIES: '127.0.0.1,172.16.0.0/12'
+      # Jeton d'installation fixe (facultatif ; sinon un jeton est généré et affiché dans les journaux).
+      # SETUP_TOKEN: un-long-jeton-aleatoire
+      # Console servie sous un sous-chemin par le reverse proxy (qui retire le préfixe).
+      # ATLAS_BASE_PATH: /cartes/
+    # Les générations ont besoin de mémoire (voir le tableau ci-dessus) : ne pas plafonner sous ce besoin.
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+volumes:
+  atlas-data:
+```
+
+**Sans reverse proxy, en HTTPS automatique** (certificat Let's Encrypt conservé dans `/data`) : le nom de domaine
+doit pointer sur le serveur et les ports 80 et 443 être libres.
+
+```yaml
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'                  # HTTP/3
+    environment:
+      SERVER_NAME: cartes.exemple.fr
+      APP_URL: https://cartes.exemple.fr
+```
+
+**Séparer la génération du service des tuiles** (deux conteneurs sur le même volume) : `DISABLE_WORKER: '1'` sur le
+conteneur exposé, et un second service identique sans `ports` qui exécute les générations.
+
+Mise à jour : changer le numéro de version de `image`, puis `docker compose pull && docker compose up -d` ; les
+migrations de la base s'appliquent au démarrage.
+
 ## Ce que sert Atlas
 
 | URL | Contenu |
