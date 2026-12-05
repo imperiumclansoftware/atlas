@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation Atlas</title>
+<meta name="description" content="Intégrer les cartes vectorielles du serveur Atlas : web, Angular, PHP, Python, C#, bureau et mobile.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+/* VOICE  work : documentation de référence pour développeurs, dense et calme
+   IDEA   une planche d'atlas : bandeau marine, légende, renvois numérotés vers chaque plateforme
+   PICTURE le trajet d'une carte : votre application → une URL de style → Atlas → style, TileJSON, tuiles, icônes, polices
+   COLOUR mer profonde #0a2540, ciel #8fd3ff, blanc, rose signal #ff5c8a ; texte sombre sur blanc, nuit #0b1622
+   TYPE   pile système (la CSP du serveur interdit les polices externes), titres 300 très grands, code ui-monospace
+   LAYOUT bandeau : titre et réglages des exemples côte à côte, schéma pleine largeur ; puis sommaire collant et sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#10202f,#e3ecf4);--soft:light-dark(#4a5d70,#9fb2c4);--rule:light-dark(#dbe3ea,#22364a);--panel:light-dark(#f3f7fa,#102233);--link:light-dark(#0b5cad,#8fd3ff);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--code:#0d1b2a;--codeink:#e3ecf4}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+code,pre,kbd{font-family:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+p code,li code,td code{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:0 .3em;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.plate{background:var(--sea);color:#fff;padding-block:clamp(28px,4vw,56px) 24px}
+.plate a{color:var(--sky)}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:300;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:18px;max-width:60ch;margin:0 0 12px;color:#dce9f5}
+.lede strong{color:#fff}
+.tune{background:#0f3157;border:1px solid #24507f;border-radius:10px;padding:18px}
+.tune h2{font-size:17px;margin:0 0 4px;color:#fff}
+.tune p{margin:0 0 12px;font-size:14px;color:#b9d2ea}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+label{display:block;font-size:14px;color:#cfe2f3;margin-bottom:4px}
+input,select{width:100%;font:16px/1.3 inherit;font-family:inherit;padding:9px 10px;min-height:44px;border-radius:6px;border:1px solid #3a6796;background:#0a2540;color:#fff}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.full{grid-column:1/-1}
+#etat{font-size:13px;color:#b9d2ea;margin:10px 0 0;min-height:1.2em}
+.fig{margin-top:clamp(20px,3vw,32px)}
+.fig svg{display:block;width:100%;height:auto}
+.fig .tall{display:none}
+.fig text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;padding:12px 10px;text-decoration:none;color:var(--soft);font-size:15px;border-bottom:3px solid transparent}
+nav.toc a:hover{color:var(--ink);border-bottom-color:var(--pink)}
+main section{padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--rule)}
+h2.sec{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:300;margin:0 0 8px}
+.sec+p.intro{font-size:18px;color:var(--soft);margin:0 0 20px;max-width:75ch}
+h3{font-size:21px;line-height:1.25;margin:32px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:78ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px}
+.tbl{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;background:var(--panel)}
+.code{position:relative;margin:12px 0 18px}
+.code .lang{position:absolute;top:0;left:12px;transform:translateY(-50%);background:var(--pink);color:#2a0612;font:600 12px/1 system-ui,sans-serif;padding:4px 7px;border-radius:4px}
+pre{background:var(--code);color:var(--codeink);margin:0;padding:22px 16px 16px;border-radius:8px;overflow-x:auto;line-height:1.5;tab-size:2}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 10px;border-radius:6px;border:1px solid #3a6796;background:#14304f;color:#dce9f5;font:13px system-ui,sans-serif;cursor:pointer}
+.copy:hover{background:#1d4370}
+.note{border-left:4px solid var(--pink);background:var(--panel);padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+.note p{margin:4px 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px;margin:16px 0}
+.pick a{display:block;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--panel)}
+.pick a strong{display:block;color:var(--link);font-size:17px}
+.pick a span{font-size:14px;color:var(--soft)}
+.pick a:hover{border-color:var(--link)}
+footer{padding-block:28px;color:var(--soft);font-size:14px}
+@media(max-width:900px){.head,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.fig .wide{display:none}.fig .tall{display:block;max-width:420px;margin:0 auto}table{font-size:13px}th,td{padding:6px 5px}.lede{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-12}}}
+</style>
+</head>
+<body>
+<header class="plate">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>Afficher les cartes Atlas dans vos applications</h1>
+<p class="lede">Atlas sert des <strong>tuiles vectorielles OpenStreetMap</strong> et des <strong>styles MapLibre</strong> prêts à l'emploi. Pour afficher une carte, <strong>une seule URL suffit : celle du style</strong>. Elle mène à tout le reste : description du jeu, tuiles, icônes et polices.</p>
+<p class="lede">Ce guide donne le code pour <a href="#angular">Angular</a>, <a href="#php">PHP</a>, <a href="#web">le web</a> (MapLibre, Leaflet, OpenLayers, React, Vue), <a href="#serveur">Python, Node.js et C#</a>, <a href="#bureau">les applications de bureau</a> (WPF, UWP, WinUI, MAUI, Qt…) et <a href="#mobile">mobiles</a>.</p>
+</div>
+<form class="tune" id="reglages" autocomplete="off">
+<h2>Régler les exemples sur votre serveur</h2>
+<p>Tous les extraits de code de la page se mettent à jour. Rien n'est enregistré ni envoyé ailleurs.</p>
+<div class="grid2">
+<div class="full"><label for="base">Adresse publique du serveur</label><input id="base" type="url" value="https://cartes.exemple.fr" spellcheck="false"></div>
+<div><label for="jeu">Jeu de tuiles</label><input id="jeu" type="text" value="france" list="jeux" spellcheck="false"><datalist id="jeux"></datalist></div>
+<div><label for="style">Style</label><select id="style"><option value="bright">OSM Bright</option><option value="positron">Positron</option><option value="dark-matter">Dark Matter</option></select></div>
+<div class="full"><label for="cle">Clé d'accès (jeu protégé seulement)</label><input id="cle" type="text" placeholder="atl_…" spellcheck="false"></div>
+</div>
+<p id="etat" aria-live="polite"></p>
+</form>
+</div>
+<div class="fig" aria-label="Schéma : votre application demande un style à Atlas, qui fournit la description du jeu, les tuiles, les icônes et les polices">
+<svg class="wide" viewBox="0 0 1000 270" role="img" aria-hidden="true">
+<g fill="none" stroke="#8fd3ff" stroke-width="2"><path class="flow" d="M262 120H398"/><path class="flow" d="M622 120H676"/><path class="flow" d="M622 120C652 120 650 48 676 48"/><path class="flow" d="M622 120C652 120 650 192 676 192"/></g>
+<g font-size="14" fill="#fff">
+<rect x="10" y="30" width="250" height="180" rx="10" fill="#0f3157" stroke="#24507f"/>
+<text x="28" y="62" font-size="17" font-weight="600">Votre application</text>
+<text x="28" y="94" fill="#cfe2f3">site web, Angular, React</text><text x="28" y="118" fill="#cfe2f3">PHP, Python, C#</text><text x="28" y="142" fill="#cfe2f3">bureau, mobile, QGIS</text><text x="28" y="184" fill="#ff8fab">MapLibre dessine la carte</text>
+<text x="330" y="108" text-anchor="middle" fill="#cfe2f3">1 URL de style</text>
+<rect x="400" y="62" width="222" height="116" rx="10" fill="#8fd3ff"/>
+<text x="420" y="98" font-size="22" font-weight="700" fill="#0a2540">Atlas</text><text x="420" y="126" fill="#0a2540">style MapLibre complet</text><text x="420" y="150" fill="#0a2540">libellés dans votre langue</text>
+<text x="511" y="206" text-anchor="middle" font-size="13" fill="#8fd3ff" id="svg-style">/styles/bright/france.json</text>
+<rect x="678" y="20" width="312" height="56" rx="8" fill="#0f3157" stroke="#24507f"/><text x="694" y="44" font-weight="600" font-size="15">TileJSON</text><text x="694" y="64" font-size="13" fill="#cfe2f3">emprise, zooms, couches</text>
+<rect x="678" y="92" width="312" height="56" rx="8" fill="#0f3157" stroke="#ff5c8a"/><text x="694" y="116" font-weight="600" font-size="15">Tuiles vectorielles</text><text x="694" y="136" font-size="13" fill="#cfe2f3">/tiles/{jeu}/{z}/{x}/{y}.pbf</text>
+<rect x="678" y="164" width="312" height="56" rx="8" fill="#0f3157" stroke="#24507f"/><text x="694" y="188" font-weight="600" font-size="15">Icônes et polices</text><text x="694" y="208" font-size="13" fill="#cfe2f3">/styles/{style}/sprite · /fonts/…</text>
+</g>
+</svg>
+<svg class="tall" viewBox="0 0 360 430" role="img" aria-hidden="true">
+<g fill="none" stroke="#8fd3ff" stroke-width="2"><path class="flow" d="M180 108V160"/><path class="flow" d="M180 246V270"/></g>
+<g font-size="15" fill="#fff">
+<rect x="10" y="10" width="340" height="96" rx="10" fill="#0f3157" stroke="#24507f"/><text x="28" y="40" font-size="17" font-weight="600">Votre application</text><text x="28" y="66" fill="#cfe2f3">web, Angular, PHP, C#, mobile…</text><text x="28" y="90" fill="#ff8fab" font-size="14">MapLibre dessine la carte</text>
+<text x="192" y="140" font-size="14" fill="#cfe2f3">1 URL de style</text>
+<rect x="10" y="162" width="340" height="82" rx="10" fill="#8fd3ff"/><text x="28" y="196" font-size="22" font-weight="700" fill="#0a2540">Atlas</text><text x="28" y="222" font-size="14" fill="#0a2540">style MapLibre complet</text>
+<rect x="10" y="272" width="340" height="44" rx="8" fill="#0f3157" stroke="#24507f"/><text x="28" y="300">TileJSON : emprise, zooms</text>
+<rect x="10" y="324" width="340" height="44" rx="8" fill="#0f3157" stroke="#ff5c8a"/><text x="28" y="352">Tuiles vectorielles .pbf</text>
+<rect x="10" y="376" width="340" height="44" rx="8" fill="#0f3157" stroke="#24507f"/><text x="28" y="404">Icônes et polices</text>
+</g>
+</svg>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+<div class="wrap">
+<a href="#demarrage">Démarrage</a><a href="#urls">URL</a><a href="#acces">Clés et accès</a><a href="#angular">Angular</a><a href="#php">PHP</a><a href="#web">Web</a><a href="#serveur">Python · Node · C#</a><a href="#bureau">Bureau</a><a href="#mobile">Mobile</a><a href="#reference">Référence</a>
+</div>
+</nav>
+
+<main>
+<section id="demarrage"><div class="wrap">
+<h2 class="sec">Démarrage</h2>
+<p class="intro">Atlas ne produit pas d'images : la carte est dessinée par le client à partir de tuiles vectorielles. Choisissez l'approche selon votre application.</p>
+<div class="pick">
+<a href="#angular"><strong>Application Angular</strong><span>composant carte, vos données, CSP</span></a>
+<a href="#php"><strong>Site ou application PHP</strong><span>page avec carte, relais qui garde la clé secrète</span></a>
+<a href="#web"><strong>Autre site web</strong><span>MapLibre, Leaflet, OpenLayers, React, Vue</span></a>
+<a href="#serveur"><strong>Traitement de données</strong><span>Python, Node.js, C# : lire et décoder les tuiles</span></a>
+<a href="#bureau"><strong>Application de bureau</strong><span>WPF, WinForms, UWP, WinUI 3, MAUI, Electron, Qt, QGIS</span></a>
+<a href="#mobile"><strong>Application mobile</strong><span>Android, iOS, Flutter, React Native</span></a>
+</div>
+<h3>La carte la plus simple</h3>
+<p>Une page HTML, sans installation. Ouvrez-la dans un navigateur : la carte se cadre seule sur le jeu de tuiles.</p>
+<pre data-lang="HTML"><code>&lt;!doctype html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="carte" style="height: 480px"&gt;&lt;/div&gt;
+  &lt;script type="module"&gt;
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+
+    const carte = new maplibregl.Map({
+      container: 'carte',
+      style: 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE',
+    });
+    carte.addControl(new maplibregl.NavigationControl(), 'top-right');
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="note"><p>Jeu <strong>public</strong> : retirez <code>?key=…</code>. Jeu <strong>protégé</strong> : la clé est obligatoire, voir <a href="#acces">Clés et accès</a>.</p></div>
+</div></section>
+
+<section id="urls"><div class="wrap">
+<h2 class="sec">Les URL du serveur</h2>
+<p class="intro">Toutes en lecture seule (<code>GET</code>, <code>HEAD</code>), relatives à l'adresse publique réglée dans la console.</p>
+<div class="tbl"><table>
+<thead><tr><th>URL</th><th>Contenu</th></tr></thead>
+<tbody>
+<tr><td><code>/styles/{style}/{jeu}.json</code></td><td>Style MapLibre complet, cadré sur le jeu. <strong>C'est l'URL à donner à votre carte.</strong></td></tr>
+<tr><td><code>/tiles/index.json</code></td><td>Catalogue des jeux accessibles (publics, plus ceux de la clé fournie)</td></tr>
+<tr><td><code>/tiles/{jeu}.json</code></td><td>Description du jeu au format TileJSON 3.0</td></tr>
+<tr><td><code>/tiles/{jeu}/{z}/{x}/{y}.pbf</code></td><td>Une tuile vectorielle (Mapbox Vector Tile, schéma OpenMapTiles)</td></tr>
+<tr><td><code>/styles/{style}/sprite[@2x].json|png</code></td><td>Icônes du style</td></tr>
+<tr><td><code>/fonts/{polices}/{début}-{fin}.pbf</code></td><td>Glyphes des libellés</td></tr>
+</tbody></table></div>
+<div class="cols">
+<div>
+<h3>Styles fournis</h3>
+<div class="tbl"><table>
+<thead><tr><th>Identifiant</th><th>Usage</th></tr></thead>
+<tbody>
+<tr><td><code>bright</code></td><td>OSM Bright : carte générale colorée</td></tr>
+<tr><td><code>positron</code></td><td>Positron : fond clair et discret, pour superposer vos données</td></tr>
+<tr><td><code>dark-matter</code></td><td>Dark Matter : fond sombre</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>Langue des libellés</h3>
+<p>Ajoutez <code>lang</code> à l'URL du style. Chaque nom est pris dans cette langue s'il existe dans OpenStreetMap, sinon en écriture latine, sinon dans la langue locale.</p>
+<div class="tbl"><table>
+<thead><tr><th><code>lang</code></th><th>Effet</th></tr></thead>
+<tbody>
+<tr><td>absent</td><td>langue réglée sur le jeu dans la console</td></tr>
+<tr><td><code>fr</code>, <code>en</code>, <code>de</code>…</td><td>noms dans cette langue (code ISO 639)</td></tr>
+<tr><td><code>local</code></td><td>noms locaux : « Deutschland », « España »</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<h3>Catalogue et TileJSON</h3>
+<pre data-lang="HTTP"><code>GET /tiles/index.json
+
+{ "tilesets": [
+    { "id": "france", "name": "France", "tilejson": "https://cartes.exemple.fr/tiles/france.json" }
+] }
+
+GET /tiles/france.json
+
+{ "tilejson": "3.0.0", "name": "France", "version": "4",
+  "attribution": "&lt;a href=\"https://openmaptiles.org/\"&gt;© OpenMapTiles&lt;/a&gt; &lt;a href=\"https://www.openstreetmap.org/copyright\"&gt;© OpenStreetMap contributors&lt;/a&gt;",
+  "scheme": "xyz",
+  "tiles": ["https://cartes.exemple.fr/tiles/france/{z}/{x}/{y}.pbf?v=4"],
+  "minzoom": 0, "maxzoom": 14,
+  "bounds": [-5.2, 41.3, 9.6, 51.1],
+  "center": [2.2, 46.6, 6],
+  "vector_layers": [ { "id": "water", "fields": { "class": "String" }, "minzoom": 0, "maxzoom": 14 } ] }</code></pre>
+<ul>
+<li><code>version</code> augmente à chaque génération ; le paramètre <code>?v=</code> des tuiles change avec lui, donc aucun cache ne mélange deux versions.</li>
+<li><code>bounds</code> est dans l'ordre ouest, sud, est, nord ; <code>center</code> est longitude, latitude, zoom.</li>
+<li>Au-delà de <code>maxzoom</code>, les moteurs agrandissent les tuiles : la carte reste nette jusqu'au zoom 20 et plus.</li>
+</ul>
+<h3>Réponses d'une tuile</h3>
+<div class="tbl"><table>
+<thead><tr><th>Code</th><th>Signification</th></tr></thead>
+<tbody>
+<tr><td><code>200</code></td><td>tuile, compressée en gzip (<code>Content-Encoding: gzip</code>) si le client l'accepte</td></tr>
+<tr><td><code>204</code></td><td>tuile vide (mer, hors zone) : à traiter comme une tuile sans objet</td></tr>
+<tr><td><code>304</code></td><td>inchangée depuis votre copie (<code>If-None-Match</code>)</td></tr>
+</tbody></table></div>
+<p>Coordonnées XYZ habituelles (Web Mercator, EPSG:3857, origine en haut à gauche), comme OpenStreetMap ou Google Maps.</p>
+</div></section>
+
+<section id="acces"><div class="wrap">
+<h2 class="sec">Clés et accès</h2>
+<p class="intro">Chaque jeu est public ou protégé par clé. Une clé se crée dans la console (Clés d'accès) et n'est affichée qu'une fois.</p>
+<div class="cols">
+<div>
+<h3>Transmettre la clé</h3>
+<p>Dans l'URL, <code>?key=atl_VOTRE_CLE</code>, ou dans l'en-tête <code>X-Api-Key</code>. Il suffit de la donner sur l'URL du style ou du TileJSON : Atlas la reporte lui-même dans les URL des tuiles. Icônes et polices n'en ont pas besoin.</p>
+<div class="tbl"><table>
+<thead><tr><th>Jeu</th><th>Sans clé</th><th>Avec une clé valide</th></tr></thead>
+<tbody>
+<tr><td>public</td><td>accessible</td><td>accessible (une clé révoquée est refusée)</td></tr>
+<tr><td>protégé</td><td><code>401</code></td><td>accessible si la clé couvre ce jeu, sinon <code>403</code></td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3>Paramètres d'une clé</h3>
+<ul>
+<li><strong>Jeux couverts</strong> : tous (y compris les futurs) ou une liste.</li>
+<li><strong>Origines autorisées</strong>, facultatif : sites qui peuvent l'utiliser, par exemple <code>https://www.exemple.fr</code> ou <code>https://*.exemple.fr</code>. Atlas compare l'en-tête <code>Origin</code> ou <code>Referer</code> du navigateur.</li>
+</ul>
+<div class="note"><p>Une clé limitée à des origines est <strong>refusée</strong> sans <code>Origin</code> ni <code>Referer</code>, ce qui est le cas des programmes serveur et des applications natives : créez-leur une clé distincte, sans restriction d'origine.</p></div>
+</div>
+</div>
+<h3>Où mettre la clé</h3>
+<p>Une clé présente dans une page web ou une application installée <strong>n'est pas secrète</strong> : on la lit dans le code ou le trafic réseau.</p>
+<div class="tbl"><table>
+<thead><tr><th>Cas</th><th>Recommandation</th></tr></thead>
+<tbody>
+<tr><td>Site web public</td><td>jeu public, ou clé limitée aux origines de votre site</td></tr>
+<tr><td>Carte réservée à vos utilisateurs connectés</td><td><strong>relais côté serveur</strong> : la clé reste chez vous (<a href="#php-relais">PHP</a>, <a href="#python">Python</a>, <a href="#node">Node.js</a>, <a href="#csharp">C#</a>)</td></tr>
+<tr><td>Application de bureau ou mobile</td><td>clé sans restriction d'origine, limitée aux jeux utiles, révocable</td></tr>
+<tr><td>Application à base de WebView</td><td>clé limitée à l'origine de la page embarquée, par exemple <code>https://carte.local</code></td></tr>
+<tr><td>Traitement côté serveur</td><td>clé en variable d'environnement ou coffre de secrets, jamais dans Git</td></tr>
+</tbody></table></div>
+<h3>CORS</h3>
+<p>Pour qu'une page d'un autre domaine lise les tuiles, son origine doit être admise : liste <strong>Réglages → Origines autorisées</strong> (par défaut <code>*</code>), remplacée par celle de la clé présentée si elle en a une. Sinon : <code>403 Origine non autorisée.</code> Les applications non-navigateur ne sont pas concernées.</p>
+</div></section>
+
+<section id="angular"><div class="wrap">
+<h2 class="sec">Angular</h2>
+<p class="intro">Deux façons : le composant <code>&lt;mgl-map&gt;</code> de <code>@maplibre/ngx-maplibre-gl</code>, ou MapLibre directement dans un composant à vous. Exemples pour Angular 22 (composants autonomes, signaux, sans zone.js).</p>
+
+<h3>1. Installation</h3>
+<pre data-lang="Shell"><code>npm install maplibre-gl @maplibre/ngx-maplibre-gl</code></pre>
+<p>MapLibre 6 lance son worker depuis un fichier séparé : copiez-le avec les ressources de l'application, et ajoutez la feuille de style.</p>
+<pre data-lang="angular.json"><code>"assets": [
+  { "glob": "**/*", "input": "public" },
+  { "glob": "maplibre-gl-worker.mjs", "input": "node_modules/maplibre-gl/dist", "output": "/" }
+],
+"styles": [
+  "node_modules/maplibre-gl/dist/maplibre-gl.css",
+  "src/styles.scss"
+]</code></pre>
+<pre data-lang="app.config.ts"><code>import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideMaplibreWorker } from '@maplibre/ngx-maplibre-gl/config';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZonelessChangeDetection(),
+    provideHttpClient(),
+    // Résolu par rapport à document.baseURI : fonctionne aussi sous un sous-chemin (--base-href).
+    provideMaplibreWorker('maplibre-gl-worker.mjs'),
+  ],
+};</code></pre>
+<p>Centralisez l'adresse et la clé dans un seul fichier. La clé d'une application web n'est pas secrète : utilisez un jeu public ou une clé limitée à l'origine de votre site, ou passez par un <a href="#php-relais">relais</a>.</p>
+<pre data-lang="atlas.config.ts"><code>import { InjectionToken } from '@angular/core';
+
+export interface AtlasConfig {
+  /** Adresse publique du serveur Atlas, sans « / » final. */
+  readonly url: string;
+  /** Clé d'un jeu protégé, limitée aux origines de ce site. Vide pour un jeu public. */
+  readonly key: string;
+}
+
+export const ATLAS = new InjectionToken&lt;AtlasConfig&gt;('ATLAS', {
+  factory: () =&gt; ({ url: 'https://cartes.exemple.fr', key: 'atl_VOTRE_CLE' }),
+});
+
+/** URL du style MapLibre d'un jeu de tuiles. */
+export function styleUrl(config: AtlasConfig, tileset: string, style = 'bright', lang?: string): string {
+  const params = new URLSearchParams();
+  if (config.key) params.set('key', config.key);
+  if (lang) params.set('lang', lang);
+  const query = params.toString();
+  return `${config.url}/styles/${encodeURIComponent(style)}/${encodeURIComponent(tileset)}.json${query ? '?' + query : ''}`;
+}</code></pre>
+
+<h3>2. Un composant carte avec ngx-maplibre-gl</h3>
+<p>Choix du style, clic sur un objet pour lire ses attributs OpenMapTiles, contrôles de navigation.</p>
+<pre data-lang="carte.ts"><code>import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ControlComponent, MapComponent, NavigationControlDirective } from '@maplibre/ngx-maplibre-gl';
+import type { MapGeoJSONFeature, MapMouseEvent } from 'maplibre-gl';
+import { ATLAS, styleUrl } from './atlas.config';
+
+@Component({
+  selector: 'app-carte',
+  imports: [MapComponent, ControlComponent, NavigationControlDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;label&gt;
+      Style
+      &lt;select [value]="style()" (change)="style.set($any($event.target).value)"&gt;
+        &lt;option value="bright"&gt;OSM Bright&lt;/option&gt;
+        &lt;option value="positron"&gt;Positron&lt;/option&gt;
+        &lt;option value="dark-matter"&gt;Dark Matter&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/label&gt;
+
+    &lt;mgl-map [mapStyle]="styleUrl()" [center]="[2.2, 46.6]" [zoom]="5" (mapClick)="inspecter($event)"&gt;
+      &lt;mgl-control mglNavigation position="top-right" /&gt;
+    &lt;/mgl-map&gt;
+
+    @if (objet(); as o) {
+      &lt;p&gt;{{ o.sourceLayer }} : {{ o.properties['name'] ?? o.properties['class'] ?? 'sans nom' }}&lt;/p&gt;
+    }
+  `,
+  styles: `
+    mgl-map { display: block; height: 480px; }
+  `,
+})
+export class Carte {
+  private readonly atlas = inject(ATLAS);
+  protected readonly style = signal('bright');
+  protected readonly styleUrl = computed(() =&gt; styleUrl(this.atlas, 'france', this.style(), 'fr'));
+  protected readonly objet = signal&lt;MapGeoJSONFeature | null&gt;(null);
+
+  protected inspecter(event: MapMouseEvent): void {
+    // Objets dessinés sous le clic, du plus haut au plus bas.
+    const [premier] = event.target.queryRenderedFeatures(event.point);
+    this.objet.set(premier ?? null);
+  }
+}</code></pre>
+
+<h3>3. Superposer vos données</h3>
+<p>Positron, discret, met en valeur vos propres points. Les données viennent ici de votre API.</p>
+<pre data-lang="agences.ts"><code>import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { GeoJSONSourceComponent, LayerComponent, MapComponent } from '@maplibre/ngx-maplibre-gl';
+import type { FeatureCollection, Point } from 'geojson';
+import { ATLAS, styleUrl } from './atlas.config';
+
+@Component({
+  selector: 'app-agences',
+  imports: [MapComponent, GeoJSONSourceComponent, LayerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;mgl-map [mapStyle]="style" [center]="[2.35, 48.85]" [zoom]="11"&gt;
+      @if (agences(); as donnees) {
+        &lt;mgl-geojson-source id="agences" [data]="donnees" /&gt;
+        &lt;mgl-layer
+          id="agences"
+          type="circle"
+          source="agences"
+          [paint]="{ 'circle-radius': 7, 'circle-color': '#e3120b', 'circle-stroke-width': 2, 'circle-stroke-color': '#ffffff' }"
+        /&gt;
+      }
+    &lt;/mgl-map&gt;
+  `,
+  styles: `mgl-map { display: block; height: 520px; }`,
+})
+export class Agences {
+  protected readonly style = styleUrl(inject(ATLAS), 'france', 'positron');
+  protected readonly agences = toSignal(inject(HttpClient).get&lt;FeatureCollection&lt;Point&gt;&gt;('/api/agences.geojson'));
+}</code></pre>
+
+<h3>4. Sans bibliothèque d'intégration</h3>
+<p>MapLibre directement, chargé seulement à l'affichage de la carte (environ 1 Mo de moins dans le paquet initial). Aucune dépendance à <code>ngx-maplibre-gl</code>.</p>
+<pre data-lang="carte-simple.ts"><code>import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input, viewChild } from '@angular/core';
+import type { Map as MapLibreMap } from 'maplibre-gl';
+import { ATLAS, styleUrl } from './atlas.config';
+
+@Component({
+  selector: 'app-carte-simple',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `&lt;div #conteneur class="carte" role="region" aria-label="Carte"&gt;&lt;/div&gt;`,
+  styles: `.carte { height: 480px; }`,
+})
+export class CarteSimple {
+  readonly jeu = input('france');
+  readonly style = input('bright');
+
+  private readonly atlas = inject(ATLAS);
+  private readonly conteneur = viewChild.required&lt;ElementRef&lt;HTMLElement&gt;&gt;('conteneur');
+  private carte: MapLibreMap | null = null;
+
+  constructor() {
+    afterNextRender(async () =&gt; {
+      const maplibre = await import('maplibre-gl');
+      maplibre.setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
+      this.carte = new maplibre.Map({
+        container: this.conteneur().nativeElement,
+        style: styleUrl(this.atlas, this.jeu(), this.style()),
+      });
+      this.carte.addControl(new maplibre.NavigationControl(), 'top-right');
+    });
+    inject(DestroyRef).onDestroy(() =&gt; this.carte?.remove());
+  }
+}</code></pre>
+
+<h3>5. Lister les jeux disponibles</h3>
+<pre data-lang="atlas-catalog.ts"><code>import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { ATLAS } from './atlas.config';
+
+export interface AtlasTileset {
+  readonly id: string;
+  readonly name: string;
+  readonly tilejson: string;
+}
+
+export interface TileJson {
+  readonly name: string;
+  readonly version: string;
+  readonly minzoom: number;
+  readonly maxzoom: number;
+  readonly bounds: [number, number, number, number];
+  readonly center: [number, number, number];
+  readonly attribution: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AtlasCatalog {
+  private readonly http = inject(HttpClient);
+  private readonly atlas = inject(ATLAS);
+
+  /** Jeux publics, plus ceux couverts par la clé. */
+  tilesets(): Observable&lt;AtlasTileset[]&gt; {
+    return this.http
+      .get&lt;{ tilesets: AtlasTileset[] }&gt;(`${this.atlas.url}/tiles/index.json`, { params: this.params() })
+      .pipe(map((r) =&gt; r.tilesets));
+  }
+
+  tileJson(id: string): Observable&lt;TileJson&gt; {
+    return this.http.get&lt;TileJson&gt;(`${this.atlas.url}/tiles/${encodeURIComponent(id)}.json`, { params: this.params() });
+  }
+
+  private params(): Record&lt;string, string&gt; {
+    return this.atlas.key ? { key: this.atlas.key } : {};
+  }
+}</code></pre>
+<div class="note"><p>Si votre application a un intercepteur HTTP qui ajoute des jetons ou cookies, excluez-en l'adresse d'Atlas : rien de vos identifiants ne doit partir vers un autre service.</p></div>
+
+<h3>6. CSP et Trusted Types</h3>
+<p>Avec une Content-Security-Policy stricte, autorisez le worker (même origine) et le serveur Atlas :</p>
+<pre data-lang="En-tête HTTP"><code>Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' https://cartes.exemple.fr; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'</code></pre>
+<p>Si vous exigez aussi les Trusted Types (<code>require-trusted-types-for 'script'</code>), MapLibre crée son worker avec une simple chaîne. Déclarez une politique <code>default</code> qui n'accepte que l'URL exacte du worker, et ajoutez <code>default</code> à la directive <code>trusted-types</code>. Appelez-la dans <code>main.ts</code>, avant le démarrage :</p>
+<pre data-lang="trusted-types.ts"><code>export function installMaplibreWorkerPolicy(): void {
+  const factory = (globalThis as { trustedTypes?: { createPolicy: Function; defaultPolicy?: unknown } }).trustedTypes;
+  if (!factory || factory.defaultPolicy) return;
+  const allowed = new URL('maplibre-gl-worker.mjs', document.baseURI).href;
+  factory.createPolicy('default', {
+    // MapLibre ajoute « ?v=… » : on compare sans la requête. Tout le reste (HTML, scripts) reste refusé.
+    createScriptURL: (input: string) =&gt; {
+      const url = new URL(input, document.baseURI);
+      url.search = '';
+      return url.href === allowed ? input : null;
+    },
+  });
+}</code></pre>
+
+<h3>7. Tests</h3>
+<p>Dans le fichier de préparation des tests (Vitest, navigateur), indiquez le worker une fois :</p>
+<pre data-lang="test-setup.ts"><code>import { setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+setWorkerUrl(new URL(workerUrl, document.baseURI).href);</code></pre>
+</div></section>
+
+<section id="php"><div class="wrap">
+<h2 class="sec">PHP</h2>
+<p class="intro">PHP ne dessine pas la carte : il prépare la page qui l'affiche, interroge Atlas, ou sert de <strong>relais</strong> pour garder la clé secrète. Exemples en PHP 8.4, natif puis Symfony et Laravel.</p>
+
+<h3>1. Lire le catalogue et un TileJSON</h3>
+<pre data-lang="atlas.php"><code>&lt;?php
+
+declare(strict_types=1);
+
+/** Petit client Atlas sans dépendance. Clé lue dans l'environnement, jamais dans le code. */
+final class AtlasClient
+{
+    public function __construct(
+        private readonly string $url = 'https://cartes.exemple.fr',
+        private readonly ?string $key = null,
+    ) {
+    }
+
+    /** @return list&lt;array{id: string, name: string, tilejson: string}&gt; */
+    public function tilesets(): array
+    {
+        return $this-&gt;get('/tiles/index.json')['tilesets'];
+    }
+
+    /** @return array&lt;string, mixed&gt; TileJSON 3.0 */
+    public function tileJson(string $id): array
+    {
+        return $this-&gt;get('/tiles/'.rawurlencode($id).'.json');
+    }
+
+    /** @return array&lt;string, mixed&gt; */
+    private function get(string $path): array
+    {
+        $headers = "Accept: application/json\r\n";
+        if (null !== $this-&gt;key) {
+            $headers .= 'X-Api-Key: '.$this-&gt;key."\r\n";
+        }
+        $context = stream_context_create(['http' =&gt; ['header' =&gt; $headers, 'timeout' =&gt; 10, 'ignore_errors' =&gt; true]]);
+        $body = file_get_contents($this-&gt;url.$path, false, $context);
+        $status = (int) (explode(' ', http_get_last_response_headers()[0] ?? '')[1] ?? 0);
+        $data = json_decode((string) $body, true, 32, JSON_THROW_ON_ERROR);
+        if (200 !== $status) {
+            throw new RuntimeException(sprintf('Atlas %d : %s', $status, $data['error'] ?? 'erreur'));
+        }
+
+        return $data;
+    }
+}
+
+$atlas = new AtlasClient(key: getenv('ATLAS_KEY') ?: null);
+foreach ($atlas-&gt;tilesets() as $jeu) {
+    $tj = $atlas-&gt;tileJson($jeu['id']);
+    printf("%s : zooms %d à %d, version %s\n", $jeu['name'], $tj['minzoom'], $tj['maxzoom'], $tj['version']);
+}</code></pre>
+
+<h3>2. Une page avec la carte</h3>
+<p>Le serveur écrit l'URL du style dans la page. Toute valeur injectée dans un script passe par <code>json_encode</code> avec les options <code>JSON_HEX_*</code>, qui empêchent de refermer la balise.</p>
+<pre data-lang="carte.php"><code>&lt;?php
+
+declare(strict_types=1);
+
+$atlas = 'https://cartes.exemple.fr';
+$jeu = 'france';
+// Clé limitée aux origines de ce site (console → Clés d'accès) : elle sera visible dans la page.
+$cle = getenv('ATLAS_PUBLIC_KEY') ?: '';
+$style = $atlas.'/styles/bright/'.rawurlencode($jeu).'.json'.('' !== $cle ? '?key='.rawurlencode($cle) : '');
+$json = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
+?&gt;
+&lt;!doctype html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Nos agences&lt;/title&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="carte" style="height: 520px"&gt;&lt;/div&gt;
+  &lt;script type="module"&gt;
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+
+    const carte = new maplibregl.Map({ container: 'carte', style: &lt;?= json_encode($style, $json) ?&gt; });
+    carte.on('load', () =&gt; {
+      carte.addSource('agences', { type: 'geojson', data: 'agences.php' });
+      carte.addLayer({
+        id: 'agences', type: 'circle', source: 'agences',
+        paint: { 'circle-radius': 7, 'circle-color': '#e3120b', 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' },
+      });
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>Et la source GeoJSON, générée depuis votre base :</p>
+<pre data-lang="agences.php"><code>&lt;?php
+
+declare(strict_types=1);
+
+$pdo = new PDO(getenv('DATABASE_DSN') ?: 'sqlite:'.__DIR__.'/agences.db');
+$rows = $pdo-&gt;query('SELECT id, nom, longitude, latitude FROM agence ORDER BY nom')-&gt;fetchAll(PDO::FETCH_ASSOC);
+
+header('Content-Type: application/geo+json');
+header('Cache-Control: public, max-age=300');
+echo json_encode([
+    'type' =&gt; 'FeatureCollection',
+    'features' =&gt; array_map(static fn (array $r): array =&gt; [
+        'type' =&gt; 'Feature',
+        'id' =&gt; (int) $r['id'],
+        'geometry' =&gt; ['type' =&gt; 'Point', 'coordinates' =&gt; [(float) $r['longitude'], (float) $r['latitude']]],
+        'properties' =&gt; ['nom' =&gt; $r['nom']],
+    ], $rows),
+], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);</code></pre>
+
+<h3 id="php-relais">3. Relais : garder la clé secrète</h3>
+<p>Pour une carte réservée à vos utilisateurs connectés, le navigateur ne parle qu'à votre serveur. Celui-ci vérifie la session, ajoute la clé et réécrit les URL renvoyées par Atlas pour qu'elles pointent vers lui. Le navigateur ne voit jamais la clé.</p>
+<pre data-lang="carte-relais.php"><code>&lt;?php
+// Relais : /carte-relais.php/styles/bright/france.json → Atlas, clé ajoutée ici.
+// Côté navigateur, le style vaut : https://votre-site.fr/carte-relais.php/styles/bright/france.json
+
+declare(strict_types=1);
+
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    exit;
+}
+
+const ATLAS = 'https://cartes.exemple.fr';
+$key = getenv('ATLAS_KEY') ?: throw new RuntimeException('Variable ATLAS_KEY manquante.');
+$self = 'https://'.$_SERVER['HTTP_HOST'].$_SERVER['SCRIPT_NAME'];
+
+// Chemin brut (encodé), restreint aux ressources cartographiques.
+$path = substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', strlen($_SERVER['SCRIPT_NAME']));
+if (1 !== preg_match('#^/(tiles|styles|fonts)/[A-Za-z0-9%@,._/-]+$#', $path) || str_contains($path, '..')) {
+    http_response_code(404);
+    exit;
+}
+$query = http_build_query(array_intersect_key($_GET, ['lang' =&gt; true, 'v' =&gt; true]));
+
+// Sans Accept-Encoding, Atlas renvoie les tuiles décompressées : rien à décoder ici.
+$context = stream_context_create(['http' =&gt; [
+    'header' =&gt; "X-Api-Key: $key\r\n",
+    'timeout' =&gt; 10,
+    'ignore_errors' =&gt; true,
+]]);
+$body = file_get_contents(ATLAS.$path.('' !== $query ? '?'.$query : ''), false, $context);
+$headers = http_get_last_response_headers() ?? [];
+$status = (int) (explode(' ', $headers[0] ?? '')[1] ?? 502);
+$type = 'application/octet-stream';
+foreach ($headers as $line) {
+    if (0 === stripos($line, 'Content-Type:')) {
+        $type = trim(substr($line, 13));
+    }
+}
+
+if (str_starts_with($type, 'application/json')) {
+    // URL d'Atlas → URL du relais, et retrait de la clé que le navigateur ne doit pas voir.
+    $body = str_replace(
+        [ATLAS.'/', '?key='.$key.'&amp;', '?key='.$key, '&amp;key='.$key],
+        [$self.'/', '?', '', ''],
+        (string) $body,
+    );
+}
+
+http_response_code($status);
+header('Content-Type: '.$type);
+header('Cache-Control: private, max-age=3600');
+echo 204 === $status ? '' : $body;</code></pre>
+<div class="note"><p>Un relais rend la clé inutile au navigateur, mais il sert les tuiles à <strong>tout</strong> utilisateur connecté : c'est votre contrôle d'accès qui protège alors la carte. Mettez un limiteur de débit (par exemple 30 requêtes par seconde et par utilisateur) pour éviter l'aspiration du jeu.</p></div>
+
+<h3>4. Le même relais en Symfony</h3>
+<pre data-lang="config/packages/framework.yaml"><code>framework:
+    http_client:
+        scoped_clients:
+            atlas.client:
+                base_uri: '%env(ATLAS_URL)%'          # https://cartes.exemple.fr
+                headers:
+                    X-Api-Key: '%env(ATLAS_KEY)%'     # secret : coffre Symfony ou variable d'environnement
+                timeout: 10</code></pre>
+<pre data-lang="src/Controller/CarteController.php"><code>&lt;?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/** Relais vers Atlas : la clé reste sur le serveur, seuls les utilisateurs connectés voient la carte. */
+#[IsGranted('ROLE_USER')]
+final class CarteController
+{
+    public function __construct(
+        private readonly HttpClientInterface $atlasClient,
+        #[Autowire('%env(ATLAS_URL)%')] private readonly string $atlasUrl,
+        #[Autowire('%env(ATLAS_KEY)%')] private readonly string $atlasKey,
+    ) {
+    }
+
+    #[Route('/carte/{chemin}', name: 'carte_relais', requirements: ['chemin' =&gt; '(tiles|styles|fonts)/.+'], methods: ['GET'])]
+    public function __invoke(Request $request): Response
+    {
+        // Chemin brut (encodé) : les noms de polices contiennent des espaces et des virgules.
+        $chemin = substr($request-&gt;getPathInfo(), \strlen('/carte'));
+        if (str_contains($chemin, '..')) {
+            return new Response('', Response::HTTP_NOT_FOUND);
+        }
+
+        $reponse = $this-&gt;atlasClient-&gt;request('GET', $chemin, [
+            'query' =&gt; array_intersect_key($request-&gt;query-&gt;all(), ['lang' =&gt; true, 'v' =&gt; true]),
+        ]);
+        $statut = $reponse-&gt;getStatusCode();
+        $type = $reponse-&gt;getHeaders(false)['content-type'][0] ?? 'application/octet-stream';
+        $corps = Response::HTTP_NO_CONTENT === $statut ? '' : $reponse-&gt;getContent(false);
+
+        if (str_starts_with($type, 'application/json')) {
+            $self = $request-&gt;getSchemeAndHttpHost().$request-&gt;getBaseUrl().'/carte';
+            $corps = str_replace(
+                [rtrim($this-&gt;atlasUrl, '/').'/', '?key='.$this-&gt;atlasKey.'&amp;', '?key='.$this-&gt;atlasKey, '&amp;key='.$this-&gt;atlasKey],
+                [$self.'/', '?', '', ''],
+                $corps,
+            );
+        }
+
+        $response = new Response($corps, $statut, ['Content-Type' =&gt; $type]);
+        $response-&gt;setPrivate();
+        $response-&gt;setMaxAge(3600);
+
+        return $response;
+    }
+}</code></pre>
+<p>Le client HTTP de Symfony décompresse les réponses gzip lui-même. Dans le gabarit Twig, la carte utilise alors l'URL du relais :</p>
+<pre data-lang="templates/carte.html.twig"><code>&lt;div id="carte" style="height: 520px"
+     data-style="{{ url('carte_relais', { chemin: 'styles/bright/france.json' })|e('html_attr') }}"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+  import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+  const element = document.getElementById('carte');
+  new maplibregl.Map({ container: element, style: element.dataset.style });
+&lt;/script&gt;</code></pre>
+<p>Limitez le débit avec <code>symfony/rate-limiter</code> (une politique <code>token_bucket</code> par utilisateur) appelée en tête de l'action.</p>
+
+<h3>5. Le même relais en Laravel</h3>
+<pre data-lang="routes/web.php"><code>&lt;?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/carte/{chemin}', function (Request $request) {
+    $atlas = rtrim(config('services.atlas.url'), '/');   // https://cartes.exemple.fr
+    $key = config('services.atlas.key');                   // ATLAS_KEY dans .env
+    $chemin = substr($request-&gt;getPathInfo(), strlen('/carte'));
+    abort_if(str_contains($chemin, '..'), 404);
+
+    $reponse = Http::withHeaders(['X-Api-Key' =&gt; $key])-&gt;timeout(10)
+        -&gt;get($atlas.$chemin, $request-&gt;only(['lang', 'v']));
+    $type = $reponse-&gt;header('Content-Type') ?: 'application/octet-stream';
+    $corps = $reponse-&gt;status() === 204 ? '' : $reponse-&gt;body();
+    if (str_starts_with($type, 'application/json')) {
+        $corps = str_replace(
+            [$atlas.'/', '?key='.$key.'&amp;', '?key='.$key, '&amp;key='.$key],
+            [url('/carte').'/', '?', '', ''],
+            $corps,
+        );
+    }
+
+    return response($corps, $reponse-&gt;status())
+        -&gt;header('Content-Type', $type)
+        -&gt;header('Cache-Control', 'private, max-age=3600');
+})-&gt;where('chemin', '(tiles|styles|fonts)/.+')-&gt;middleware(['auth', 'throttle:600,1']);</code></pre>
+
+<h3>6. Surveiller la disponibilité</h3>
+<pre data-lang="sonde-atlas.php"><code>&lt;?php
+// À lancer par cron ou par votre outil de supervision : code de sortie 0 si le jeu répond.
+
+declare(strict_types=1);
+
+$url = 'https://cartes.exemple.fr/tiles/france.json';
+$context = stream_context_create(['http' =&gt; [
+    'method' =&gt; 'HEAD',
+    'header' =&gt; 'X-Api-Key: '.(getenv('ATLAS_KEY') ?: '')."\r\n",
+    'timeout' =&gt; 5,
+    'ignore_errors' =&gt; true,
+]]);
+@file_get_contents($url, false, $context);
+$statut = (int) (explode(' ', http_get_last_response_headers()[0] ?? '')[1] ?? 0);
+fwrite(STDERR, "Atlas : HTTP $statut\n");
+exit(200 === $statut ? 0 : 1);</code></pre>
+<p>Pour lire les objets d'une tuile côté serveur (analyse, export), PHP n'a pas de décodeur de tuiles vectorielles répandu : préférez <a href="#python">Python</a>, <a href="#node">Node.js</a> ou <a href="#csharp">C#</a>.</p>
+</div></section>
+
+<section id="web"><div class="wrap">
+<h2 class="sec">Autres frameworks web</h2>
+<p class="intro">Toutes ces bibliothèques acceptent l'URL du style. MapLibre GL JS 6 est la référence ; Leaflet et OpenLayers passent par une extension.</p>
+
+<h3>MapLibre GL JS : interactions courantes</h3>
+<pre data-lang="JavaScript"><code>import { Map, NavigationControl, ScaleControl } from 'maplibre-gl';
+
+const carte = new Map({
+  container: 'carte',
+  style: 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE&amp;lang=fr',
+});
+carte.addControl(new NavigationControl(), 'top-right');
+carte.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
+
+// Lire les objets sous un clic (couche OpenMapTiles et attributs)
+carte.on('click', (e) =&gt; {
+  for (const objet of carte.queryRenderedFeatures(e.point)) {
+    console.log(objet.sourceLayer, objet.properties);
+  }
+});
+
+carte.on('load', () =&gt; {
+  // Masquer une couche de données entière, par exemple les bâtiments
+  for (const couche of carte.getStyle().layers) {
+    if ('source-layer' in couche &amp;&amp; couche['source-layer'] === 'building') {
+      carte.setLayoutProperty(couche.id, 'visibility', 'none');
+    }
+  }
+  // Ajouter vos données
+  carte.addSource('agences', { type: 'geojson', data: '/api/agences.geojson' });
+  carte.addLayer({ id: 'agences', type: 'circle', source: 'agences', paint: { 'circle-radius': 6, 'circle-color': '#e3120b' } });
+});
+
+// Changer de style sans recréer la carte
+document.querySelector('#theme')?.addEventListener('change', (e) =&gt; {
+  carte.setStyle(`https://cartes.exemple.fr/styles/${e.target.value}/france.json?key=atl_VOTRE_CLE`);
+});</code></pre>
+<p>Avec un bundler (Vite, webpack, esbuild), indiquez où est le worker de MapLibre 6 :</p>
+<pre data-lang="main.js"><code>import { setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'; // syntaxe Vite
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+setWorkerUrl(new URL(workerUrl, document.baseURI).href);</code></pre>
+<p>Pour passer la clé par en-tête plutôt que dans l'URL :</p>
+<pre data-lang="JavaScript"><code>new Map({
+  container: 'carte',
+  style: 'https://cartes.exemple.fr/styles/bright/france.json',
+  transformRequest: (url) =&gt;
+    url.startsWith('https://cartes.exemple.fr/') ? { url, headers: { 'X-Api-Key': 'atl_VOTRE_CLE' } } : { url },
+});</code></pre>
+
+<h3>React</h3>
+<pre data-lang="Shell"><code>npm install react-map-gl maplibre-gl</code></pre>
+<pre data-lang="Carte.tsx"><code>import Map, { NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
+import { setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { useState } from 'react';
+
+setWorkerUrl(new URL(workerUrl, document.baseURI).href);
+
+const STYLE = 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE';
+
+export function Carte() {
+  const [nom, setNom] = useState&lt;string | null&gt;(null);
+
+  const inspecter = (e: MapLayerMouseEvent) =&gt; {
+    const [objet] = e.target.queryRenderedFeatures(e.point);
+    setNom(objet ? String(objet.properties.name ?? objet.sourceLayer) : null);
+  };
+
+  return (
+    &lt;&gt;
+      &lt;Map initialViewState={{ longitude: 2.2, latitude: 46.6, zoom: 5 }} style={{ height: 480 }} mapStyle={STYLE} onClick={inspecter}&gt;
+        &lt;NavigationControl position="top-right" /&gt;
+      &lt;/Map&gt;
+      {nom &amp;&amp; &lt;p&gt;{nom}&lt;/p&gt;}
+    &lt;/&gt;
+  );
+}</code></pre>
+
+<h3>Vue 3</h3>
+<pre data-lang="Carte.vue"><code>&lt;script setup lang="ts"&gt;
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { Map, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+setWorkerUrl(new URL(workerUrl, document.baseURI).href);
+
+const props = defineProps&lt;{ jeu?: string; style?: string }&gt;();
+const conteneur = ref&lt;HTMLElement&gt;();
+let carte: Map | undefined;
+
+onMounted(() =&gt; {
+  carte = new Map({
+    container: conteneur.value!,
+    style: `https://cartes.exemple.fr/styles/${props.style ?? 'bright'}/${props.jeu ?? 'france'}.json?key=atl_VOTRE_CLE`,
+  });
+  carte.addControl(new NavigationControl(), 'top-right');
+});
+onBeforeUnmount(() =&gt; carte?.remove());
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;div ref="conteneur" style="height: 480px" /&gt;
+&lt;/template&gt;</code></pre>
+
+<h3>Leaflet</h3>
+<p>Leaflet affiche des images ; l'extension <code>maplibre-gl-leaflet</code> lui ajoute le rendu vectoriel. Elle attend MapLibre 5 en script classique.</p>
+<pre data-lang="HTML"><code>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
+&lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css"&gt;
+&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"&gt;&lt;/script&gt;
+
+&lt;div id="carte" style="height: 480px"&gt;&lt;/div&gt;
+&lt;script&gt;
+  const carte = L.map('carte').setView([46.6, 2.2], 6);
+  L.maplibreGL({ style: 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE' }).addTo(carte);
+  // Vos couches Leaflet habituelles par-dessus
+  L.marker([48.8534, 2.3488]).addTo(carte).bindPopup('Notre-Dame');
+&lt;/script&gt;</code></pre>
+
+<h3>OpenLayers</h3>
+<pre data-lang="Shell"><code>npm install ol ol-mapbox-style</code></pre>
+<pre data-lang="carte.js"><code>import 'ol/ol.css';
+import Map from 'ol/Map';
+import { apply } from 'ol-mapbox-style';
+
+const carte = new Map({ target: 'carte' });
+await apply(carte, 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE');
+
+carte.on('singleclick', (e) =&gt; {
+  carte.forEachFeatureAtPixel(e.pixel, (objet) =&gt; console.log(objet.getProperties()));
+});</code></pre>
+</div></section>
+
+<section id="serveur"><div class="wrap">
+<h2 class="sec">Python, Node.js et C#</h2>
+<p class="intro">Pour l'analyse et l'export : télécharger une tuile, décoder ses objets, convertir leurs coordonnées. Pour une application web : le même relais qu'en PHP.</p>
+
+<h3 id="python">Python</h3>
+<pre data-lang="Shell"><code>pip install requests mapbox-vector-tile</code></pre>
+<pre data-lang="lire_tuile.py"><code>import math
+import os
+
+import mapbox_vector_tile
+import requests
+
+ATLAS = "https://cartes.exemple.fr"
+JEU = "france"
+
+session = requests.Session()
+session.headers["X-Api-Key"] = os.environ.get("ATLAS_KEY", "")  # inutile pour un jeu public
+
+
+def tuile(lon: float, lat: float, z: int) -&gt; tuple[int, int]:
+    """Tuile XYZ contenant un point."""
+    n = 2**z
+    x = int((lon + 180) / 360 * n)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    return x, y
+
+
+def vers_lonlat(x: int, y: int, z: int, px: float, py: float, etendue: int) -&gt; tuple[float, float]:
+    """Coordonnées internes d'une tuile (origine en haut à gauche) vers longitude, latitude."""
+    n = 2**z
+    lon = (x + px / etendue) / n * 360 - 180
+    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + py / etendue) / n))))
+    return lon, lat
+
+
+tilejson = session.get(f"{ATLAS}/tiles/{JEU}.json", timeout=10).json()
+z = min(14, tilejson["maxzoom"])
+x, y = tuile(2.3488, 48.8534, z)  # Paris, île de la Cité
+
+r = session.get(f"{ATLAS}/tiles/{JEU}/{z}/{x}/{y}.pbf", timeout=10)  # requests décompresse le gzip
+if r.status_code == 204:
+    print("Tuile vide")
+else:
+    r.raise_for_status()
+    couches = mapbox_vector_tile.decode(r.content, default_options={"y_coord_down": True})
+    for nom, couche in couches.items():
+        print(f"{nom} : {len(couche['features'])} objets")
+    poi = couches.get("poi", {"features": [], "extent": 4096})
+    for objet in poi["features"]:
+        if objet["geometry"]["type"] == "Point":
+            px, py = objet["geometry"]["coordinates"]
+            lon, lat = vers_lonlat(x, y, z, px, py, poi["extent"])
+            print(objet["properties"].get("name"), objet["properties"].get("class"), f"{lat:.5f}, {lon:.5f}")</code></pre>
+<h4>Relais Flask</h4>
+<pre data-lang="relais.py"><code>import os
+import re
+from urllib.parse import quote
+
+import requests
+from flask import Flask, Response, abort, request, session
+
+ATLAS = "https://cartes.exemple.fr"
+CLE = os.environ["ATLAS_KEY"]
+app = Flask(__name__)
+app.secret_key = os.environ["FLASK_SECRET"]
+
+
+@app.get("/carte/&lt;path:chemin&gt;")
+def carte(chemin: str) -&gt; Response:
+    if "user_id" not in session:
+        abort(401)
+    if not re.fullmatch(r"(tiles|styles|fonts)/[^?#]+", chemin) or ".." in chemin:
+        abort(404)
+    r = requests.get(
+        f"{ATLAS}/{quote(chemin)}",
+        params={k: v for k, v in request.args.items() if k in ("lang", "v")},
+        headers={"X-Api-Key": CLE},
+        timeout=10,
+    )
+    type_ = r.headers.get("Content-Type", "application/octet-stream")
+    corps = b"" if r.status_code == 204 else r.content
+    if type_.startswith("application/json"):
+        soi = request.url_root.rstrip("/") + "/carte"
+        texte = r.text.replace(f"{ATLAS}/", f"{soi}/")
+        for avant, apres in ((f"?key={CLE}&amp;", "?"), (f"?key={CLE}", ""), (f"&amp;key={CLE}", "")):
+            texte = texte.replace(avant, apres)
+        corps = texte.encode()
+    return Response(corps, status=r.status_code, content_type=type_, headers={"Cache-Control": "private, max-age=3600"})</code></pre>
+<h4>Carte dans Jupyter</h4>
+<pre data-lang="Python"><code># pip install "maplibre[ipywidget]"
+from maplibre import MapOptions
+from maplibre.ipywidget import MapWidget
+
+carte = MapWidget(MapOptions(style="https://cartes.exemple.fr/styles/positron/france.json?key=atl_VOTRE_CLE"))
+carte</code></pre>
+
+<h3 id="node">Node.js</h3>
+<pre data-lang="Shell"><code>npm install @mapbox/vector-tile pbf express</code></pre>
+<pre data-lang="lire-tuile.mjs"><code>import { VectorTile } from '@mapbox/vector-tile';
+import Protobuf from 'pbf';
+
+const ATLAS = 'https://cartes.exemple.fr';
+const headers = { 'X-Api-Key': process.env.ATLAS_KEY ?? '' };
+
+const [z, x, y] = [14, 8299, 5636];
+const reponse = await fetch(`${ATLAS}/tiles/france/${z}/${x}/${y}.pbf`, { headers }); // fetch décompresse le gzip
+if (reponse.status === 204) {
+  console.log('Tuile vide');
+} else {
+  const tuile = new VectorTile(new Protobuf(new Uint8Array(await reponse.arrayBuffer())));
+  const poi = tuile.layers.poi;
+  for (let i = 0; poi &amp;&amp; i &lt; poi.length; i++) {
+    const objet = poi.feature(i).toGeoJSON(x, y, z); // coordonnées en longitude, latitude
+    console.log(objet.properties.name, objet.geometry.coordinates);
+  }
+}</code></pre>
+<h4>Relais Express</h4>
+<pre data-lang="relais.mjs"><code>import express from 'express';
+
+const ATLAS = 'https://cartes.exemple.fr';
+const CLE = process.env.ATLAS_KEY;
+const app = express();
+
+app.use('/carte', async (req, res) =&gt; {
+  if (!req.session?.userId) return res.sendStatus(401); // votre authentification
+  const chemin = req.path; // brut, relatif à /carte
+  if (!/^\/(tiles|styles|fonts)\/[A-Za-z0-9%@,._/-]+$/.test(chemin) || chemin.includes('..')) return res.sendStatus(404);
+
+  const query = new URLSearchParams(Object.entries(req.query).filter(([k]) =&gt; k === 'lang' || k === 'v'));
+  const reponse = await fetch(`${ATLAS}${chemin}${query.size ? '?' + query : ''}`, { headers: { 'X-Api-Key': CLE } });
+  const type = reponse.headers.get('content-type') ?? 'application/octet-stream';
+  res.status(reponse.status).type(type).set('Cache-Control', 'private, max-age=3600');
+  if (reponse.status === 204) return res.end();
+
+  if (type.startsWith('application/json')) {
+    const soi = `${req.protocol}://${req.get('host')}/carte`;
+    const texte = (await reponse.text())
+      .replaceAll(`${ATLAS}/`, `${soi}/`)
+      .replaceAll(`?key=${CLE}&amp;`, '?').replaceAll(`?key=${CLE}`, '').replaceAll(`&amp;key=${CLE}`, '');
+    return res.send(texte);
+  }
+  res.send(Buffer.from(await reponse.arrayBuffer()));
+});
+
+app.listen(3000);</code></pre>
+
+<h3 id="csharp">C# / .NET</h3>
+<pre data-lang="Shell"><code>dotnet add package NetTopologySuite.IO.VectorTiles.Mapbox</code></pre>
+<pre data-lang="LireTuile.cs"><code>using System.Net;
+using System.Net.Http.Json;
+using NetTopologySuite.IO.VectorTiles.Mapbox;
+using NtsTile = NetTopologySuite.IO.VectorTiles.Tiles.Tile;
+
+var http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip })
+{
+    BaseAddress = new Uri("https://cartes.exemple.fr/"),
+};
+http.DefaultRequestHeaders.Add("X-Api-Key", Environment.GetEnvironmentVariable("ATLAS_KEY") ?? "");
+
+var tileJson = await http.GetFromJsonAsync&lt;TileJson&gt;("tiles/france.json") ?? throw new InvalidOperationException();
+var z = Math.Min(14, tileJson.Maxzoom);
+var (x, y) = Tuile(2.3488, 48.8534, z);
+
+using var reponse = await http.GetAsync($"tiles/france/{z}/{x}/{y}.pbf");
+if (reponse.StatusCode == HttpStatusCode.NoContent)
+{
+    Console.WriteLine("Tuile vide");
+    return;
+}
+reponse.EnsureSuccessStatusCode();
+using var flux = new MemoryStream(await reponse.Content.ReadAsByteArrayAsync());
+var tuile = new MapboxTileReader().Read(flux, new NtsTile(x, y, z)); // géométries en longitude, latitude
+
+foreach (var couche in tuile.Layers)
+{
+    Console.WriteLine($"{couche.Name} : {couche.Features.Count} objets");
+}
+foreach (var objet in tuile.Layers.Single(c =&gt; c.Name == "poi").Features)
+{
+    Console.WriteLine($"{objet.Attributes.GetOptionalValue("name")} {objet.Geometry.Centroid}");
+}
+
+static (int X, int Y) Tuile(double lon, double lat, int z)
+{
+    var n = 1 &lt;&lt; z;
+    var latRad = lat * Math.PI / 180;
+    return ((int)((lon + 180) / 360 * n), (int)((1 - Math.Asinh(Math.Tan(latRad)) / Math.PI) / 2 * n));
+}
+
+record TileJson(string Name, string Version, int Minzoom, int Maxzoom, double[] Bounds, double[] Center);</code></pre>
+<h4>Relais ASP.NET Core</h4>
+<pre data-lang="Program.cs"><code>using System.Net;
+
+var builder = WebApplication.CreateBuilder(args);
+var atlas = builder.Configuration["Atlas:Url"]!.TrimEnd('/');   // https://cartes.exemple.fr
+var cle = builder.Configuration["Atlas:Key"]!;                   // secrets utilisateur / variable d'environnement
+builder.Services.AddHttpClient("atlas", c =&gt;
+{
+    c.BaseAddress = new Uri(atlas + "/");
+    c.DefaultRequestHeaders.Add("X-Api-Key", cle);
+    c.Timeout = TimeSpan.FromSeconds(10);
+}).ConfigurePrimaryHttpMessageHandler(() =&gt; new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip });
+builder.Services.AddAuthentication(/* votre schéma */);
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/carte/{**chemin}", async (string chemin, HttpContext ctx, IHttpClientFactory fabrique) =&gt;
+{
+    if (!System.Text.RegularExpressions.Regex.IsMatch(chemin, "^(tiles|styles|fonts)/[^?#]+$") || chemin.Contains(".."))
+        return Results.NotFound();
+    var cible = string.Join('/', chemin.Split('/').Select(Uri.EscapeDataString));
+    var query = string.Join('&amp;', ctx.Request.Query.Where(q =&gt; q.Key is "lang" or "v")
+        .Select(q =&gt; $"{q.Key}={Uri.EscapeDataString(q.Value.ToString())}"));
+
+    using var reponse = await fabrique.CreateClient("atlas").GetAsync(cible + (query.Length &gt; 0 ? "?" + query : ""));
+    ctx.Response.Headers.CacheControl = "private, max-age=3600";
+    if (reponse.StatusCode == HttpStatusCode.NoContent) return Results.NoContent();
+    var type = reponse.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
+
+    if (type.StartsWith("application/json"))
+    {
+        var soi = $"{ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.PathBase}/carte";
+        var texte = (await reponse.Content.ReadAsStringAsync())
+            .Replace(atlas + "/", soi + "/")
+            .Replace($"?key={cle}&amp;", "?").Replace($"?key={cle}", "").Replace($"&amp;key={cle}", "");
+        return Results.Text(texte, type, statusCode: (int)reponse.StatusCode);
+    }
+    return Results.Bytes(await reponse.Content.ReadAsByteArrayAsync(), type);
+}).RequireAuthorization();
+
+app.Run();</code></pre>
+</div></section>
+
+<section id="bureau"><div class="wrap">
+<h2 class="sec">Applications de bureau</h2>
+<p class="intro">Deux voies : une page MapLibre GL JS dans un composant navigateur (WebView2, Qt WebEngine, Electron), ou le moteur natif MapLibre (Qt). La page ci-dessous sert à toutes les variantes WebView.</p>
+
+<h3>La page embarquée commune</h3>
+<p>À livrer dans un dossier <code>Carte</code> de l'application. L'hôte appelle <code>ouvrirCarte(url)</code> ; la page lui renvoie les clics.</p>
+<pre data-lang="Carte/carte.html"><code>&lt;!doctype html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width"&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css"&gt;
+  &lt;style&gt;html, body, #carte { margin: 0; height: 100%; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="carte"&gt;&lt;/div&gt;
+  &lt;script type="module"&gt;
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+
+    const hote = window.chrome?.webview; // WebView2 ; absent ailleurs
+    let carte;
+
+    window.ouvrirCarte = (styleUrl) =&gt; {
+      carte?.remove();
+      carte = new maplibregl.Map({ container: 'carte', style: styleUrl });
+      carte.addControl(new maplibregl.NavigationControl(), 'top-right');
+      carte.on('click', (e) =&gt; {
+        const objets = carte.queryRenderedFeatures(e.point).map((o) =&gt; ({ couche: o.sourceLayer, attributs: o.properties }));
+        hote?.postMessage({ type: 'clic', lng: e.lngLat.lng, lat: e.lngLat.lat, objets });
+      });
+    };
+    window.allerA = (lng, lat, zoom) =&gt; carte?.flyTo({ center: [lng, lat], zoom });
+
+    hote?.postMessage({ type: 'pret' });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="note"><p>Pour fonctionner hors ligne, copiez <code>maplibre-gl.mjs</code>, <code>maplibre-gl-shared.mjs</code>, <code>maplibre-gl-worker.mjs</code> et <code>maplibre-gl.css</code> (paquet npm <code>maplibre-gl@6.18.0</code>, dossier <code>dist</code>) dans <code>Carte</code>, et importez <code>./maplibre-gl.mjs</code>. Les tuiles, elles, viennent toujours du serveur.</p></div>
+
+<h3 id="wpf">WPF et WinForms : WebView2</h3>
+<pre data-lang="Shell"><code>dotnet add package Microsoft.Web.WebView2</code></pre>
+<pre data-lang="MainWindow.xaml"><code>&lt;Window x:Class="Cartes.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Carte" Width="1100" Height="750"&gt;
+    &lt;wv2:WebView2 x:Name="Carte" /&gt;
+&lt;/Window&gt;</code></pre>
+<pre data-lang="MainWindow.xaml.cs"><code>using System.IO;
+using System.Text.Json;
+using System.Windows;
+using Microsoft.Web.WebView2.Core;
+
+namespace Cartes;
+
+public partial class MainWindow : Window
+{
+    private const string StyleUrl = "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE";
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Loaded += async (_, _) =&gt; await DemarrerAsync();
+    }
+
+    private async Task DemarrerAsync()
+    {
+        await Carte.EnsureCoreWebView2Async();
+        var web = Carte.CoreWebView2;
+        // La page est servie sous https://carte.local : une origine stable, à déclarer sur la clé.
+        web.SetVirtualHostNameToFolderMapping("carte.local", Path.Combine(AppContext.BaseDirectory, "Carte"),
+            CoreWebView2HostResourceAccessKind.Allow);
+        web.WebMessageReceived += async (_, e) =&gt;
+        {
+            using var message = JsonDocument.Parse(e.WebMessageAsJson);
+            switch (message.RootElement.GetProperty("type").GetString())
+            {
+                case "pret":
+                    await web.ExecuteScriptAsync($"ouvrirCarte({JsonSerializer.Serialize(StyleUrl)})");
+                    break;
+                case "clic":
+                    var lat = message.RootElement.GetProperty("lat").GetDouble();
+                    var lng = message.RootElement.GetProperty("lng").GetDouble();
+                    Title = $"Carte — {lat:F5}, {lng:F5}";
+                    break;
+            }
+        };
+        web.Navigate("https://carte.local/carte.html");
+    }
+
+    /** Exemple d'appel depuis C# : centrer la carte. */
+    public Task AllerAAsync(double lng, double lat, double zoom) =&gt;
+        Carte.CoreWebView2.ExecuteScriptAsync(FormattableString.Invariant($"allerA({lng}, {lat}, {zoom})"));
+}</code></pre>
+<pre data-lang="Cartes.csproj (extrait)"><code>&lt;ItemGroup&gt;
+  &lt;None Update="Carte\**" CopyToOutputDirectory="PreserveNewest" /&gt;
+&lt;/ItemGroup&gt;</code></pre>
+<p><strong>WinForms</strong> : même code avec le contrôle <code>Microsoft.Web.WebView2.WinForms.WebView2</code>, en appelant <code>DemarrerAsync()</code> dans <code>Load</code>.</p>
+
+<h3 id="uwp">UWP</h3>
+<p>Le <code>WebView</code> historique d'UWP (moteur EdgeHTML) n'a pas WebGL 2 : MapLibre n'y fonctionne pas. Utilisez le <strong>WebView2 de WinUI 2</strong> (paquet <code>Microsoft.UI.Xaml</code> 2.8 ou plus).</p>
+<pre data-lang="App.xaml"><code>&lt;Application x:Class="Cartes.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"&gt;
+    &lt;Application.Resources&gt;
+        &lt;XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" /&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;</code></pre>
+<pre data-lang="MainPage.xaml"><code>&lt;Page x:Class="Cartes.MainPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:muxc="using:Microsoft.UI.Xaml.Controls"&gt;
+    &lt;muxc:WebView2 x:Name="Carte" /&gt;
+&lt;/Page&gt;</code></pre>
+<pre data-lang="MainPage.xaml.cs"><code>using System;
+using System.IO;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+using Windows.ApplicationModel;
+using Windows.UI.Xaml.Controls;
+
+namespace Cartes
+{
+    public sealed partial class MainPage : Page
+    {
+        private const string StyleUrl = "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE";
+
+        public MainPage()
+        {
+            InitializeComponent();
+            Loaded += async (s, e) =&gt;
+            {
+                await Carte.EnsureCoreWebView2Async();
+                var web = Carte.CoreWebView2;
+                web.SetVirtualHostNameToFolderMapping("carte.local",
+                    Path.Combine(Package.Current.InstalledLocation.Path, "Carte"),
+                    CoreWebView2HostResourceAccessKind.Allow);
+                web.WebMessageReceived += async (sender, args) =&gt;
+                {
+                    using (var message = JsonDocument.Parse(args.WebMessageAsJson))
+                    {
+                        if (message.RootElement.GetProperty("type").GetString() == "pret")
+                        {
+                            await web.ExecuteScriptAsync($"ouvrirCarte({JsonSerializer.Serialize(StyleUrl)})");
+                        }
+                    }
+                };
+                web.Navigate("https://carte.local/carte.html");
+            };
+        }
+    }
+}</code></pre>
+<p>Ajoutez le dossier <code>Carte</code> au projet avec l'action de génération <em>Content</em>, et gardez la capacité <code>internetClient</code> du manifeste. Pour une nouvelle application, préférez WinUI 3 : UWP n'évolue plus.</p>
+
+<h3 id="winui">WinUI 3 (Windows App SDK)</h3>
+<p>Le contrôle <code>WebView2</code> est intégré : <code>&lt;WebView2 x:Name="Carte" /&gt;</code> dans la page, puis le même code que WPF, avec <code>AppContext.BaseDirectory</code> pour le dossier <code>Carte</code>.</p>
+
+<h3 id="maui">.NET MAUI</h3>
+<p>Placez <code>carte.html</code> dans <code>Resources/Raw</code>. Le composant <code>WebView</code> utilise WebView2 sous Windows, le WebView système sous Android, WKWebView sous iOS et macOS (WebGL 2 dès iOS 15).</p>
+<pre data-lang="CartePage.xaml"><code>&lt;ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Cartes.CartePage" Title="Carte"&gt;
+    &lt;WebView x:Name="Carte" Source="carte.html" Navigated="QuandChargee" /&gt;
+&lt;/ContentPage&gt;</code></pre>
+<pre data-lang="CartePage.xaml.cs"><code>using System.Text.Json;
+
+namespace Cartes;
+
+public partial class CartePage : ContentPage
+{
+    private const string StyleUrl = "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE";
+
+    public CartePage() =&gt; InitializeComponent();
+
+    private async void QuandChargee(object? sender, WebNavigatedEventArgs e)
+    {
+        if (e.Result == WebNavigationResult.Success)
+        {
+            await Carte.EvaluateJavaScriptAsync($"ouvrirCarte({JsonSerializer.Serialize(StyleUrl)})");
+        }
+    }
+}</code></pre>
+<p>L'origine de la page change d'une plateforme à l'autre : donnez à MAUI une clé sans restriction d'origine. Pour recevoir les clics côté C#, utilisez <code>HybridWebView</code> (.NET 9 et plus).</p>
+
+<h3 id="electron">Electron</h3>
+<pre data-lang="main.mjs"><code>import { app, BrowserWindow } from 'electron';
+
+const STYLE = 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE';
+
+app.whenReady().then(async () =&gt; {
+  const fenetre = new BrowserWindow({ width: 1100, height: 750, webPreferences: { contextIsolation: true, sandbox: true } });
+  await fenetre.loadFile('Carte/carte.html');
+  await fenetre.webContents.executeJavaScript(`ouvrirCarte(${JSON.stringify(STYLE)})`);
+});</code></pre>
+
+<h3 id="pyqt">Python : PyQt6</h3>
+<pre data-lang="carte_bureau.py"><code># pip install PyQt6 PyQt6-WebEngine
+import json
+import sys
+from pathlib import Path
+
+from PyQt6.QtCore import QUrl
+from PyQt6.QtWebEngineCore import QWebEngineSettings
+from PyQt6.QtWebEngineWidgets import QWebEngineView
+from PyQt6.QtWidgets import QApplication
+
+STYLE = "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE"
+
+app = QApplication(sys.argv)
+vue = QWebEngineView()
+# Page locale qui charge MapLibre et les tuiles depuis Internet
+vue.settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+vue.loadFinished.connect(lambda ok: ok and vue.page().runJavaScript(f"ouvrirCarte({json.dumps(STYLE)})"))
+vue.load(QUrl.fromLocalFile(str(Path(__file__).with_name("Carte") / "carte.html")))
+vue.resize(1100, 750)
+vue.show()
+sys.exit(app.exec())</code></pre>
+
+<h3 id="qt">Qt / QML : MapLibre natif</h3>
+<p>Le plugin <code>maplibre</code> de Qt Location (projet <a href="https://github.com/maplibre/maplibre-native-qt">maplibre-native-qt</a>) dessine la carte sans navigateur. Dans CMake : <code>qmaplibre_location_setup_plugins(MonApplication)</code>.</p>
+<pre data-lang="Main.qml"><code>import QtQuick
+import QtLocation
+import QtPositioning
+
+Window {
+    width: 1100
+    height: 750
+    visible: true
+    title: "Carte"
+
+    Plugin {
+        id: atlas
+        name: "maplibre"
+        PluginParameter {
+            name: "maplibre.map.styles"
+            value: "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE"
+        }
+    }
+
+    MapView {
+        anchors.fill: parent
+        map.plugin: atlas
+        map.center: QtPositioning.coordinate(46.6, 2.2)
+        map.zoomLevel: 5
+    }
+}</code></pre>
+
+<h3 id="qgis">QGIS</h3>
+<ol>
+<li>Couche → Ajouter une couche → <strong>Ajouter une couche de tuiles vectorielles</strong> → Nouveau → Nouvelle connexion générique.</li>
+<li>URL : <code>https://cartes.exemple.fr/tiles/france/{z}/{x}/{y}.pbf?key=atl_VOTRE_CLE</code>, zoom maximal : celui du jeu (14 en général).</li>
+<li>URL du style : <code>https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE</code> (QGIS 3.26 ou plus).</li>
+</ol>
+<p><strong>Java</strong> : le WebView de JavaFX n'a pas WebGL, MapLibre n'y fonctionne pas. Passez par JCEF (Chromium embarqué) avec la page commune.</p>
+</div></section>
+
+<section id="mobile"><div class="wrap">
+<h2 class="sec">Applications mobiles</h2>
+<p class="intro">MapLibre Native dessine la carte nativement, à partir de la même URL de style. Le bouton d'attribution affiche les mentions OpenStreetMap.</p>
+<div class="note"><p>La clé d'une application mobile se lit dans le paquet installé. Créez une clé dédiée, sans restriction d'origine, limitée aux jeux utiles ; ne l'écrivez pas dans le code versionné (Gradle : <code>local.properties</code> → <code>BuildConfig</code> ; Xcode : fichier <code>.xcconfig</code>).</p></div>
+
+<h3>Android (Kotlin)</h3>
+<pre data-lang="build.gradle.kts"><code>dependencies {
+    implementation("org.maplibre.gl:android-sdk:11.11.0")
+}</code></pre>
+<pre data-lang="CarteActivity.kt"><code>import android.os.Bundle
+import android.util.Log
+import androidx.appcompat.app.AppCompatActivity
+import org.maplibre.android.MapLibre
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+
+class CarteActivity : AppCompatActivity() {
+    private lateinit var carte: MapView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        MapLibre.getInstance(this)
+        carte = MapView(this)
+        setContentView(carte)
+        carte.onCreate(savedInstanceState)
+        carte.getMapAsync { map -&gt;
+            map.setStyle(Style.Builder().fromUri(STYLE))
+            map.addOnMapClickListener { point -&gt;
+                map.queryRenderedFeatures(map.projection.toScreenLocation(point))
+                    .forEach { Log.d("Carte", it.properties().toString()) }
+                true
+            }
+        }
+    }
+
+    override fun onStart() { super.onStart(); carte.onStart() }
+    override fun onResume() { super.onResume(); carte.onResume() }
+    override fun onPause() { carte.onPause(); super.onPause() }
+    override fun onStop() { carte.onStop(); super.onStop() }
+    override fun onLowMemory() { super.onLowMemory(); carte.onLowMemory() }
+    override fun onDestroy() { carte.onDestroy(); super.onDestroy() }
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); carte.onSaveInstanceState(outState) }
+
+    companion object {
+        const val STYLE = "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE"
+    }
+}</code></pre>
+
+<h3>iOS (Swift)</h3>
+<p>Paquet Swift : <code>https://github.com/maplibre/maplibre-gl-native-distribution</code>.</p>
+<pre data-lang="CarteViewController.swift"><code>import MapLibre
+import UIKit
+
+final class CarteViewController: UIViewController {
+    private let style = URL(string: "https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE")
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let carte = MLNMapView(frame: view.bounds, styleURL: style)
+        carte.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        carte.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toucher(_:))))
+        view.addSubview(carte)
+    }
+
+    @objc private func toucher(_ geste: UITapGestureRecognizer) {
+        guard let carte = geste.view as? MLNMapView else { return }
+        for objet in carte.visibleFeatures(at: geste.location(in: carte)) {
+            print(objet.attributes)
+        }
+    }
+}</code></pre>
+
+<h3>Flutter</h3>
+<pre data-lang="pubspec.yaml"><code>dependencies:
+  maplibre_gl: ^0.28.1</code></pre>
+<pre data-lang="carte.dart"><code>import 'package:flutter/material.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+const style = 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE';
+
+class Carte extends StatelessWidget {
+  const Carte({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MapLibreMap(
+      styleString: style,
+      initialCameraPosition: const CameraPosition(target: LatLng(46.6, 2.2), zoom: 5),
+      onMapClick: (point, coordonnees) =&gt; debugPrint('${coordonnees.latitude}, ${coordonnees.longitude}'),
+    );
+  }
+}</code></pre>
+
+<h3>React Native</h3>
+<p>Version 11 de <code>@maplibre/maplibre-react-native</code> (Expo 54 et plus, avec une compilation de développement, pas Expo Go).</p>
+<pre data-lang="Carte.tsx"><code>import { Camera, Map } from '@maplibre/maplibre-react-native';
+
+const STYLE = 'https://cartes.exemple.fr/styles/bright/france.json?key=atl_VOTRE_CLE';
+
+export function Carte() {
+  return (
+    &lt;Map style={{ flex: 1 }} mapStyle={STYLE}&gt;
+      &lt;Camera initialViewState={{ center: [2.2, 46.6], zoom: 5 }} /&gt;
+    &lt;/Map&gt;
+  );
+}</code></pre>
+</div></section>
+
+<section id="reference"><div class="wrap">
+<h2 class="sec">Référence</h2>
+<p class="intro">Contenu des tuiles, cache, erreurs et obligations de licence.</p>
+<h3>Couches OpenMapTiles</h3>
+<p>Les tuiles suivent le <a href="https://openmaptiles.org/schema/">schéma OpenMapTiles</a>. La Visionneuse de la console montre les attributs de chaque objet d'un clic.</p>
+<div class="tbl"><table>
+<thead><tr><th>Couche</th><th>Contenu</th><th>Attributs principaux</th></tr></thead>
+<tbody>
+<tr><td><code>water</code></td><td>mers, lacs, rivières larges</td><td><code>class</code></td></tr>
+<tr><td><code>waterway</code></td><td>cours d'eau</td><td><code>class</code>, <code>name</code></td></tr>
+<tr><td><code>landcover</code></td><td>forêt, prairie, glacier…</td><td><code>class</code>, <code>subclass</code></td></tr>
+<tr><td><code>landuse</code></td><td>résidentiel, industriel…</td><td><code>class</code></td></tr>
+<tr><td><code>park</code></td><td>parcs, espaces protégés</td><td><code>class</code>, <code>name</code></td></tr>
+<tr><td><code>boundary</code></td><td>frontières administratives</td><td><code>admin_level</code>, <code>disputed</code>, <code>maritime</code></td></tr>
+<tr><td><code>aeroway</code></td><td>pistes, aires d'aéroport</td><td><code>class</code></td></tr>
+<tr><td><code>transportation</code></td><td>routes, rails, chemins, ferries</td><td><code>class</code>, <code>subclass</code>, <code>brunnel</code>, <code>oneway</code></td></tr>
+<tr><td><code>transportation_name</code></td><td>noms et numéros des voies</td><td><code>name</code>, <code>ref</code></td></tr>
+<tr><td><code>building</code></td><td>bâtiments</td><td><code>render_height</code>, <code>render_min_height</code></td></tr>
+<tr><td><code>water_name</code></td><td>noms des eaux</td><td><code>name</code>, <code>class</code></td></tr>
+<tr><td><code>place</code></td><td>pays, villes, quartiers</td><td><code>name</code>, <code>class</code>, <code>rank</code>, <code>capital</code></td></tr>
+<tr><td><code>housenumber</code></td><td>numéros de rue</td><td><code>housenumber</code></td></tr>
+<tr><td><code>poi</code></td><td>commerces, services, loisirs</td><td><code>name</code>, <code>class</code>, <code>subclass</code>, <code>rank</code></td></tr>
+<tr><td><code>mountain_peak</code></td><td>sommets</td><td><code>name</code>, <code>ele</code></td></tr>
+<tr><td><code>aerodrome_label</code></td><td>aérodromes</td><td><code>name</code>, <code>iata</code>, <code>icao</code></td></tr>
+</tbody></table></div>
+<p>Les noms existent en plusieurs langues : <code>name</code> (local), <code>name:fr</code>, <code>name:en</code>, <code>name_int</code>, <code>name:latin</code>…</p>
+<div class="cols">
+<div>
+<h3>Cache</h3>
+<div class="tbl"><table>
+<thead><tr><th>Ressource</th><th><code>Cache-Control</code></th></tr></thead>
+<tbody>
+<tr><td>tuiles, jeu public</td><td><code>public</code>, 1 jour (réglable)</td></tr>
+<tr><td>tuiles, jeu protégé</td><td><code>private</code>, même durée</td></tr>
+<tr><td>TileJSON, styles</td><td>5 minutes au plus</td></tr>
+<tr><td>polices</td><td>7 jours</td></tr>
+<tr><td>icônes</td><td>1 jour</td></tr>
+</tbody></table></div>
+<p>Toutes les réponses JSON et les tuiles ont un <code>ETag</code> (réponse <code>304</code>). Un CDN devant Atlas doit tenir compte de <code>Vary: Origin, Accept-Encoding</code>.</p>
+</div>
+<div>
+<h3>Erreurs</h3>
+<p>Corps JSON <code>{"error": "…"}</code>, en français, jamais mis en cache.</p>
+<div class="tbl"><table>
+<thead><tr><th>Code</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td><code>400</code></td><td>coordonnées ou plage de glyphes invalides</td></tr>
+<tr><td><code>401</code></td><td>jeu protégé sans clé</td></tr>
+<tr><td><code>403</code></td><td>clé invalide, révoquée ou hors périmètre ; origine refusée</td></tr>
+<tr><td><code>404</code></td><td>jeu, style, police ou URL inconnus</td></tr>
+<tr><td><code>503</code></td><td>jeu pas encore généré ou indisponible</td></tr>
+</tbody></table></div>
+</div>
+</div>
+<h3>Attribution obligatoire</h3>
+<p>Les données OpenStreetMap sont sous licence <a href="https://www.openstreetmap.org/copyright">ODbL</a>. Toute carte affichée doit mentionner visiblement <strong>© OpenMapTiles © contributeurs OpenStreetMap</strong>. MapLibre GL JS et MapLibre Native l'affichent d'eux-mêmes à partir du TileJSON ; ajoutez-la vous-même sur les captures, exports et impressions.</p>
+<h3>Vérifier avec curl</h3>
+<pre data-lang="Shell"><code># Catalogue des jeux publics
+curl -s https://cartes.exemple.fr/tiles/index.json
+
+# Description d'un jeu protégé
+curl -s -H 'X-Api-Key: atl_VOTRE_CLE' https://cartes.exemple.fr/tiles/france.json
+
+# Une tuile : code HTTP et taille
+curl -s -o /dev/null -w '%{http_code} %{size_download} octets\n' --compressed \
+  -H 'X-Api-Key: atl_VOTRE_CLE' https://cartes.exemple.fr/tiles/france/6/32/22.pbf</code></pre>
+</div></section>
+</main>
+<footer><div class="wrap">Atlas, serveur de cartes OpenStreetMap. Données © contributeurs OpenStreetMap (ODbL), schéma © OpenMapTiles. <a href="../">Console d'administration</a></div></footer>
+<script src="doc.js"></script>
+</body>
+</html>

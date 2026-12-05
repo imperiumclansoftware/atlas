@@ -1,0 +1,84 @@
+# Atlas — un seul serveur (FrankenPHP = Caddy + PHP) : console Angular, API Symfony et serveur de tuiles,
+# sur le même site (pas de CORS pour la console, cookies SameSite).
+{
+	skip_install_trust
+	admin off
+	frankenphp
+	servers {
+		# Adresse client réelle derrière un reverse proxy (journaux Caddy). Symfony, lui, s'appuie sur TRUSTED_PROXIES.
+		trusted_proxies static {$CADDY_TRUSTED_PROXIES:private_ranges}
+	}
+}
+
+# SERVER_NAME=:8080 (défaut) : HTTP derrière un reverse proxy qui termine TLS.
+# SERVER_NAME=cartes.exemple.fr : HTTPS automatique (Let's Encrypt) sur 80/443.
+{$SERVER_NAME} {
+	# Les tuiles sont déjà compressées (gzip) par Planetiler : Caddy ne recompresse pas une réponse qui a un Content-Encoding.
+	encode zstd br gzip
+
+	# Serveur de tuiles public : TileJSON, tuiles, styles, sprites, glyphes. CORS et cache posés par public/tiles.php.
+	@tiles path /tiles /tiles/* /styles/* /fonts/*
+	handle @tiles {
+		root * /app/public
+		php_server {
+			try_files /tiles.php
+		}
+	}
+
+	# HSTS sur toutes les réponses (ignoré par les navigateurs en HTTP simple, appliqué dès qu'on passe en HTTPS).
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# API Symfony : en-têtes de sécurité posés par nelmio/security-bundle.
+	handle /api/* {
+		root * /app/public
+		php_server {
+			try_files /index.php
+		}
+	}
+
+	# Console Angular.
+	handle {
+		root * /app/spa
+
+		# En-têtes de sécurité (guidelines « En-têtes HTTP »). Trusted Types : politiques d'Angular et politique
+		# « default » limitée à l'URL du worker MapLibre (ADR 0004). Le worker MapLibre est un module de même origine.
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types angular angular#bundler default"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cross-Origin-Opener-Policy "same-origin"
+			X-Frame-Options "DENY"
+			-Server
+		}
+
+		@module path *.mjs
+		header @module Content-Type "text/javascript; charset=utf-8"
+
+		# Fichiers hachés par le build : cache long. Le reste (index.html, routes, worker) : revalidé.
+		@hashed path_regexp -[A-Za-z0-9_-]{8}\.(js|css|woff2?|ttf)$
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+
+		@maps path *.map
+		respond @maps 404
+
+		# Documentation d'intégration (page statique publique) : /documentation → /documentation/ (relatif : sous-chemin conservé).
+		redir /documentation documentation/ 308
+
+		try_files {path} {path}index.html /index.html
+		file_server
+	}
+}
+
+# Sonde de santé interne (HEALTHCHECK Docker), jamais exposée : fonctionne quel que soit SERVER_NAME.
+http://127.0.0.1:8081 {
+	bind 127.0.0.1
+	handle /api/health {
+		root * /app/public
+		php_server {
+			try_files /index.php
+		}
+	}
+	respond 404
+}

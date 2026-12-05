@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valeurs factices de développement et de test"
+paths = ['''backend/\.env\.test''', '''backend/\.env\.dev''']
+regexes = ['''atl_VOTRE_CLE''', '''atl_cle-de-test-1234567890''']

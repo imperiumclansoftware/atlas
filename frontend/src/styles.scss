@@ -1,0 +1,107 @@
+/* Atlas — styles globaux, sur les thèmes clair / sombre d'IC Angular UiKit (jetons --ui-*). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  background: var(--ui-color-bg);
+  color: var(--ui-color-text);
+}
+
+code,
+pre,
+.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.875em;
+}
+
+a {
+  color: var(--ui-color-primary);
+}
+
+/* Mise en page commune des pages de la console. */
+.page {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    flex: 1 1 auto;
+  }
+}
+
+.muted {
+  color: var(--ui-color-text-subtle);
+}
+
+.grid-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+dl.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+
+  dt {
+    color: var(--ui-color-text-subtle);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.code-block {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--ui-color-surface-sunken, rgb(0 0 0 / 0.05));
+  border: 1px solid var(--ui-color-border);
+  overflow-x: auto;
+  white-space: pre;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

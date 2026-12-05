@@ -1,0 +1,6 @@
+{
+  "/api": { "target": "http://127.0.0.1:8020", "secure": false, "changeOrigin": false },
+  "/tiles": { "target": "http://127.0.0.1:8020", "secure": false, "changeOrigin": false },
+  "/styles": { "target": "http://127.0.0.1:8020", "secure": false, "changeOrigin": false },
+  "/fonts": { "target": "http://127.0.0.1:8020", "secure": false, "changeOrigin": false }
+}

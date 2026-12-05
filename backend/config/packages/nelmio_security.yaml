@@ -1,0 +1,31 @@
+# Guidelines : section « En-têtes HTTP, CORS et cookies »
+nelmio_security:
+    clickjacking:
+        paths:
+            '^/.*': DENY
+    content_type:
+        nosniff: true
+    referrer_policy:
+        enabled: true
+        policies:
+            - 'strict-origin-when-cross-origin'
+    # L'API ne renvoie que du JSON : CSP minimale. La CSP de l'application Angular est posée par le serveur web.
+    csp:
+        enforce:
+            level1_fallback: false
+            default-src: ['none']
+            frame-ancestors: ['none']
+            base-uri: ['none']
+    permissions_policy:
+        enabled: true
+        policies:
+            camera: []
+            microphone: []
+            geolocation: []
+    cross_origin_isolation:
+        enabled: true
+        paths:
+            '^/': { coop: 'same-origin', corp: 'same-origin' }
+
+# Pas de forced_ssl : la redirection vers HTTPS est faite par Caddy (SERVER_NAME=domaine, HTTPS automatique) ou par
+# le reverse proxy qui termine TLS ; Symfony, derrière un proxy, ne voit que du HTTP. HSTS est posé par Caddy.

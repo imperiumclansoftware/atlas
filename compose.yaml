@@ -1,0 +1,15 @@
+# Atlas en local ou sur un serveur : docker compose up -d, puis http://localhost:8080
+# Le jeton d'installation s'affiche dans « docker compose logs atlas ».
+services:
+  atlas:
+    image: iemperor/atlas:latest
+    build: .
+    ports: ['8080:8080']
+    volumes: ['atlas-data:/data']
+    # Derrière un reverse proxy qui termine TLS : SERVER_NAME=:8080 (défaut) et TRUSTED_PROXIES=<IP du proxy>.
+    # Exposé directement avec HTTPS automatique : SERVER_NAME=cartes.exemple.fr et ports 80/443.
+    # environment:
+    #   TRUSTED_PROXIES: '10.0.0.0/8'
+    restart: unless-stopped
+volumes:
+  atlas-data:

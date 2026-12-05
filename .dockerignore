@@ -1,0 +1,13 @@
+.git
+**/node_modules
+frontend/dist
+frontend/.angular
+backend/vendor
+backend/var
+backend/.phpunit.cache
+backend/.php-cs-fixer.cache
+backend/tests
+var-dev
+docs
+*.md
+!DOCKERHUB.md

@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Installation (page /installation) : 5 essais de jeton par quart d'heure et par IP.
+        setup:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+
+when@test:
+    framework:
+        cache:
+            pools:
+                # État des limiteurs en mémoire : chaque test repart de zéro.
+                cache.rate_limiter:
+                    adapter: cache.adapter.array
