@@ -2,7 +2,9 @@
 
 $finder = (new PhpCsFixer\Finder())
     ->in(__DIR__)
-    ->exclude(['var', 'vendor']);
+    ->exclude(['var', 'vendor'])
+    // Fichier régénéré par Symfony à chaque vidage de cache.
+    ->notPath('config/reference.php');
 
 return (new PhpCsFixer\Config())
     ->setRules([
